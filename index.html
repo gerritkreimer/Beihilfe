@@ -40,131 +40,138 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 </head>
-<body class="bg-gray-100 text-gray-800 font-sans min-h-screen antialiased select-none">
+<body class="bg-gray-100 text-gray-800 font-sans min-h-screen antialiased select-none flex flex-col justify-between">
 
-    <!-- 1. LOGIN / REGISTRIERUNG -->
-    <div id="authSection" class="min-h-screen flex items-center justify-center p-3 sm:p-4">
-        <div class="bg-white p-5 sm:p-8 rounded-3xl shadow-sm border border-gray-100 max-w-sm w-full">
-            <div class="text-center mb-5">
-                <img src="icon.png" alt="Logo" onerror="this.classList.add('hidden'); document.getElementById('authFallbackIcon').classList.remove('hidden');" class="w-14 h-14 rounded-2xl mx-auto mb-2 object-cover shadow-sm">
-                <div id="authFallbackIcon" class="hidden w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-2 text-2xl font-bold">
-                    <i class="fa-solid fa-file-medical"></i>
+    <div>
+        <!-- 1. LOGIN / REGISTRIERUNG -->
+        <div id="authSection" class="min-h-[90vh] flex items-center justify-center p-3 sm:p-4">
+            <div class="bg-white p-5 sm:p-8 rounded-3xl shadow-sm border border-gray-100 max-w-sm w-full">
+                <div class="text-center mb-5">
+                    <img src="icon.png" alt="Logo" onerror="this.classList.add('hidden'); document.getElementById('authFallbackIcon').classList.remove('hidden');" class="w-14 h-14 rounded-2xl mx-auto mb-2 object-cover shadow-sm">
+                    <div id="authFallbackIcon" class="hidden w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-2 text-2xl font-bold">
+                        <i class="fa-solid fa-file-medical"></i>
+                    </div>
+                    <h2 id="authTitle" class="text-xl font-bold text-gray-900">Anmeldung</h2>
+                    <p class="text-xs text-gray-500 mt-0.5">Beihilfe-App</p>
                 </div>
-                <h2 id="authTitle" class="text-xl font-bold text-gray-900">Anmeldung</h2>
-                <p class="text-xs text-gray-500 mt-0.5">Beihilfe-App</p>
+
+                <div id="authContainer" class="space-y-3">
+                    <div id="nameField" class="hidden">
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Vor- & Nachname</label>
+                        <input type="text" id="authName" class="w-full border border-gray-200 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Max Mustermann">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">E-Mail-Adresse</label>
+                        <input type="email" id="authEmail" class="w-full border border-gray-200 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="name@beispiel.de" required>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Passwort</label>
+                        <div class="relative flex items-center">
+                            <input type="password" id="authPassword" class="w-full border border-gray-200 rounded-xl p-2.5 pr-10 text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="••••••••" required>
+                            <button type="button" id="passwordToggleBtn" onclick="togglePasswordVisibility(event)" class="absolute right-0 pr-3 flex items-center justify-center h-full text-gray-400 hover:text-gray-600 cursor-pointer" title="Passwort anzeigen/verbergen">
+                                <i id="passwordEyeIcon" class="fa-solid fa-eye text-sm pointer-events-none"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="authError" class="hidden p-2.5 bg-red-50 text-red-600 text-xs rounded-xl border border-red-100 font-medium"></div>
+
+                    <button type="button" id="authSubmitBtn" onclick="handleAuth()" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-98 text-white font-medium py-2.5 rounded-xl transition text-sm shadow-sm flex items-center justify-center gap-2">
+                        <span id="authBtnSpinner" class="hidden"><i class="fa-solid fa-circle-notch fa-spin"></i></span>
+                        <span id="authBtnText">Einloggen</span>
+                    </button>
+                </div>
+
+                <div class="text-center mt-5 pt-4 border-t border-gray-100">
+                    <button type="button" onclick="toggleAuthMode()" id="toggleAuthBtn" class="text-xs text-blue-600 hover:underline">
+                        Noch kein Konto? Hier registrieren
+                    </button>
+                </div>
             </div>
+        </div>
 
-            <div id="authContainer" class="space-y-3">
-                <div id="nameField" class="hidden">
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Vor- & Nachname</label>
-                    <input type="text" id="authName" class="w-full border border-gray-200 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Max Mustermann">
+        <!-- 2. HAUPT-APP -->
+        <div id="appSection" class="hidden w-full max-w-5xl mx-auto p-2.5 sm:p-5 lg:p-6">
+            
+            <header class="flex justify-between items-center bg-white px-3 sm:px-4 py-2.5 rounded-2xl shadow-sm border border-gray-100 mb-2.5 sm:mb-4">
+                <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                    <img src="icon.png" alt="Icon" onerror="this.classList.add('hidden'); document.getElementById('headerFallbackIcon').classList.remove('hidden');" class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl object-cover shrink-0 shadow-xs">
+                    <div id="headerFallbackIcon" class="hidden w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm font-bold shrink-0">
+                        <i class="fa-solid fa-file-medical"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-sm sm:text-base font-bold text-gray-900 leading-tight truncate">Beihilfe-App</h1>
+                        <p class="hidden sm:block text-[11px] text-gray-400 mt-0.5">Übersicht & Erstattungsverwaltung</p>
+                    </div>
                 </div>
-
-                <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">E-Mail-Adresse</label>
-                    <input type="email" id="authEmail" class="w-full border border-gray-200 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="name@beispiel.de" required>
+                
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button onclick="openModal()" class="bg-blue-600 active:scale-95 hover:bg-blue-700 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1 transition">
+                        <i class="fa-solid fa-plus text-[11px]"></i> Neu
+                    </button>
+                    <button onclick="openSettingsModal()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center transition active:scale-95" title="Einstellungen">
+                        <i class="fa-solid fa-gear text-xs sm:text-sm"></i>
+                    </button>
                 </div>
+            </header>
 
-                <div>
-                    <label class="block text-xs font-medium text-gray-700 mb-1">Passwort</label>
-                    <div class="relative flex items-center">
-                        <input type="password" id="authPassword" class="w-full border border-gray-200 rounded-xl p-2.5 pr-10 text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="••••••••" required>
-                        <button type="button" id="passwordToggleBtn" onclick="togglePasswordVisibility(event)" class="absolute right-0 pr-3 flex items-center justify-center h-full text-gray-400 hover:text-gray-600 cursor-pointer" title="Passwort anzeigen/verbergen">
-                            <i id="passwordEyeIcon" class="fa-solid fa-eye text-sm pointer-events-none"></i>
-                        </button>
+            <!-- Finanz-Leiste -->
+            <div class="bg-white rounded-2xl p-2.5 sm:p-4 shadow-sm border border-gray-100 mb-2.5 sm:mb-4">
+                <div class="grid grid-cols-3 divide-x divide-gray-100 text-center">
+                    <div class="px-1 sm:px-2">
+                        <p class="text-[9px] sm:text-xs font-semibold uppercase tracking-wider text-gray-400 truncate">Gesamt</p>
+                        <p id="totalSum" class="stat-value font-black text-gray-900 mt-0.5 truncate">0,00 €</p>
+                    </div>
+                    <div class="px-1 sm:px-2">
+                        <p class="text-[9px] sm:text-xs font-semibold uppercase tracking-wider text-red-500 truncate">Offen</p>
+                        <p id="totalOpen" class="stat-value font-black text-red-600 mt-0.5 truncate">0,00 €</p>
+                    </div>
+                    <div class="px-1 sm:px-2">
+                        <p class="text-[9px] sm:text-xs font-semibold uppercase tracking-wider text-emerald-600 truncate">Erstattet</p>
+                        <p id="totalPaid" class="stat-value font-black text-emerald-600 mt-0.5 truncate">0,00 €</p>
                     </div>
                 </div>
 
-                <div id="authError" class="hidden p-2.5 bg-red-50 text-red-600 text-xs rounded-xl border border-red-100 font-medium"></div>
+                <!-- Details LBV & PKV -->
+                <div class="mt-2 sm:mt-3 pt-2 sm:pt-3 border-t border-gray-100 text-center">
+                    <button onclick="toggleDetails()" class="text-[11px] sm:text-xs text-gray-400 hover:text-gray-600 inline-flex items-center gap-1.5 transition">
+                        <span id="detailsToggleText">Details (LBV / PKV) anzeigen</span>
+                        <i id="detailsToggleIcon" class="fa-solid fa-chevron-down text-[10px] transition-transform"></i>
+                    </button>
 
-                <button type="button" id="authSubmitBtn" onclick="handleAuth()" class="w-full bg-blue-600 hover:bg-blue-700 active:scale-98 text-white font-medium py-2.5 rounded-xl transition text-sm shadow-sm flex items-center justify-center gap-2">
-                    <span id="authBtnSpinner" class="hidden"><i class="fa-solid fa-circle-notch fa-spin"></i></span>
-                    <span id="authBtnText">Einloggen</span>
-                </button>
+                    <div id="detailsDrawer" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 mt-2 sm:mt-3 pt-1 text-left">
+                        <div class="bg-blue-50/70 p-2.5 sm:p-3 rounded-xl border border-blue-100/60">
+                            <p id="cardLbvTitle" class="text-[10px] sm:text-xs font-bold text-blue-800 uppercase">LBV (70%)</p>
+                            <p id="totalLbv" class="text-xs sm:text-sm font-black text-blue-900 mt-0.5">0,00 €</p>
+                            <p class="text-[10px] sm:text-xs text-blue-700 mt-0.5 sm:mt-1">Erhalten: <span id="totalLbvPaid" class="font-semibold">0,00 €</span></p>
+                        </div>
+                        <div class="bg-indigo-50/70 p-2.5 sm:p-3 rounded-xl border border-indigo-100/60">
+                            <p id="cardPkvTitle" class="text-[10px] sm:text-xs font-bold text-indigo-800 uppercase">PKV (30%)</p>
+                            <p id="totalPkv" class="text-xs sm:text-sm font-black text-indigo-900 mt-0.5">0,00 €</p>
+                            <p class="text-[10px] sm:text-xs text-indigo-700 mt-0.5 sm:mt-1">Erhalten: <span id="totalPkvPaid" class="font-semibold">0,00 €</span></p>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div class="text-center mt-5 pt-4 border-t border-gray-100">
-                <button type="button" onclick="toggleAuthMode()" id="toggleAuthBtn" class="text-xs text-blue-600 hover:underline">
-                    Noch kein Konto? Hier registrieren
-                </button>
+            <!-- Vorgangs-Liste -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="px-3.5 py-2.5 sm:py-3 bg-gray-50/80 border-b border-gray-100 flex justify-between items-center">
+                    <span class="text-[11px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">Vorgänge (<span id="invoiceCount">0</span>)</span>
+                    <span class="text-[10px] sm:text-xs text-gray-400">Tippen für Details & Status</span>
+                </div>
+                
+                <div id="invoiceList" class="divide-y divide-gray-100"></div>
             </div>
         </div>
     </div>
 
-    <!-- 2. HAUPT-APP -->
-    <div id="appSection" class="hidden w-full max-w-5xl mx-auto p-2.5 sm:p-5 lg:p-6">
-        
-        <header class="flex justify-between items-center bg-white px-3 sm:px-4 py-2.5 rounded-2xl shadow-sm border border-gray-100 mb-2.5 sm:mb-4">
-            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                <img src="icon.png" alt="Icon" onerror="this.classList.add('hidden'); document.getElementById('headerFallbackIcon').classList.remove('hidden');" class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl object-cover shrink-0 shadow-xs">
-                <div id="headerFallbackIcon" class="hidden w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm font-bold shrink-0">
-                    <i class="fa-solid fa-file-medical"></i>
-                </div>
-                <div class="min-w-0">
-                    <h1 class="text-sm sm:text-base font-bold text-gray-900 leading-tight truncate">Beihilfe-App</h1>
-                    <p class="hidden sm:block text-[11px] text-gray-400 mt-0.5">Übersicht & Erstattungsverwaltung</p>
-                </div>
-            </div>
-            
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <button onclick="openModal()" class="bg-blue-600 active:scale-95 hover:bg-blue-700 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1 transition">
-                    <i class="fa-solid fa-plus text-[11px]"></i> Neu
-                </button>
-                <button onclick="openSettingsModal()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center transition active:scale-95" title="Einstellungen">
-                    <i class="fa-solid fa-gear text-xs sm:text-sm"></i>
-                </button>
-            </div>
-        </header>
-
-        <!-- Finanz-Leiste -->
-        <div class="bg-white rounded-2xl p-2.5 sm:p-4 shadow-sm border border-gray-100 mb-2.5 sm:mb-4">
-            <div class="grid grid-cols-3 divide-x divide-gray-100 text-center">
-                <div class="px-1 sm:px-2">
-                    <p class="text-[9px] sm:text-xs font-semibold uppercase tracking-wider text-gray-400 truncate">Gesamt</p>
-                    <p id="totalSum" class="stat-value font-black text-gray-900 mt-0.5 truncate">0,00 €</p>
-                </div>
-                <div class="px-1 sm:px-2">
-                    <p class="text-[9px] sm:text-xs font-semibold uppercase tracking-wider text-red-500 truncate">Offen</p>
-                    <p id="totalOpen" class="stat-value font-black text-red-600 mt-0.5 truncate">0,00 €</p>
-                </div>
-                <div class="px-1 sm:px-2">
-                    <p class="text-[9px] sm:text-xs font-semibold uppercase tracking-wider text-emerald-600 truncate">Erstattet</p>
-                    <p id="totalPaid" class="stat-value font-black text-emerald-600 mt-0.5 truncate">0,00 €</p>
-                </div>
-            </div>
-
-            <!-- Details LBV & PKV -->
-            <div class="mt-2 sm:mt-3 pt-2 sm:pt-3 border-t border-gray-100 text-center">
-                <button onclick="toggleDetails()" class="text-[11px] sm:text-xs text-gray-400 hover:text-gray-600 inline-flex items-center gap-1.5 transition">
-                    <span id="detailsToggleText">Details (LBV / PKV) anzeigen</span>
-                    <i id="detailsToggleIcon" class="fa-solid fa-chevron-down text-[10px] transition-transform"></i>
-                </button>
-
-                <div id="detailsDrawer" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 mt-2 sm:mt-3 pt-1 text-left">
-                    <div class="bg-blue-50/70 p-2.5 sm:p-3 rounded-xl border border-blue-100/60">
-                        <p id="cardLbvTitle" class="text-[10px] sm:text-xs font-bold text-blue-800 uppercase">LBV (70%)</p>
-                        <p id="totalLbv" class="text-xs sm:text-sm font-black text-blue-900 mt-0.5">0,00 €</p>
-                        <p class="text-[10px] sm:text-xs text-blue-700 mt-0.5 sm:mt-1">Erhalten: <span id="totalLbvPaid" class="font-semibold">0,00 €</span></p>
-                    </div>
-                    <div class="bg-indigo-50/70 p-2.5 sm:p-3 rounded-xl border border-indigo-100/60">
-                        <p id="cardPkvTitle" class="text-[10px] sm:text-xs font-bold text-indigo-800 uppercase">PKV (30%)</p>
-                        <p id="totalPkv" class="text-xs sm:text-sm font-black text-indigo-900 mt-0.5">0,00 €</p>
-                        <p class="text-[10px] sm:text-xs text-indigo-700 mt-0.5 sm:mt-1">Erhalten: <span id="totalPkvPaid" class="font-semibold">0,00 €</span></p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Vorgangs-Liste -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <div class="px-3.5 py-2.5 sm:py-3 bg-gray-50/80 border-b border-gray-100 flex justify-between items-center">
-                <span class="text-[11px] sm:text-xs font-semibold text-gray-500 uppercase tracking-wider">Vorgänge (<span id="invoiceCount">0</span>)</span>
-                <span class="text-[10px] sm:text-xs text-gray-400">Tippen für Details & Status</span>
-            </div>
-            
-            <div id="invoiceList" class="divide-y divide-gray-100"></div>
-        </div>
-    </div>
+    <!-- Versions-Fußzeile -->
+    <footer class="text-center py-3 text-[11px] text-gray-400">
+        Beihilfe-App • Version 2.1
+    </footer>
 
     <!-- MODAL: Einstellungen -->
     <div id="settingsModal" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden flex items-center justify-center p-4 z-50">
@@ -465,7 +472,8 @@
             appId: "1:630498591674:web:272b1dd0077bfe0fd11383"
         };
 
-        const GEMINI_API_KEY = "AQ.Ab8RN6IJDT6o_oJWKPemTDZJ59ntEkjixy601DR8xDa1wPxJaA";
+        // HIER DEN NEUEN, IN GOOGLE CLOUD AUF IHRE DOMAIN BESCHRÄNKTEN KEY EINTRAGEN:
+        const GEMINI_API_KEY = "HIER_NEUEN_KEY_EINTRAGEN";
 
         if (!firebase.apps.length) {
             firebase.initializeApp(firebaseConfig);
@@ -473,16 +481,13 @@
         const auth = firebase.auth();
         const db = firebase.firestore();
 
-        // Service Worker registrieren (für PWA & Benachrichtigungen)
+        // Service Worker registrieren
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('sw.js').then(() => {
                 console.log('Service Worker aktiv.');
             }).catch(e => console.warn('SW Registrierung:', e));
         }
 
-        // =========================================================================
-        // PUSH-BENACHRICHTIGUNGEN (WEB NOTIFICATION API)
-        // =========================================================================
         function updatePushBtnState() {
             const btn = document.getElementById('pushToggleBtn');
             if (!('Notification' in window)) {
@@ -515,7 +520,6 @@
             }
         }
 
-        // Prüft offene Rechnungen und sendet bei Bedarf eine System-Mitteilung
         function checkAndSendDueNotifications() {
             if (!('Notification' in window) || Notification.permission !== 'granted') return;
             if (!invoices || invoices.length === 0) return;
@@ -533,7 +537,6 @@
 
                 const diffDays = Math.round((due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
 
-                // Alarm 2 Tage vorher oder überfällig
                 if (diffDays <= 2 && diffDays >= 0) {
                     const noticeKey = `notified_${inv.id}_${inv.zahlungsziel}`;
                     if (!sessionStorage.getItem(noticeKey)) {
@@ -923,6 +926,12 @@
 
             statusBox.classList.remove('hidden');
             retryBtn.classList.add('hidden');
+
+            if (!GEMINI_API_KEY || GEMINI_API_KEY === "HIER_NEUEN_KEY_EINTRAGEN") {
+                statusText.innerHTML = `<span class="text-amber-800 font-semibold">Bitte zuerst den neuen API-Key im Code eintragen.</span>`;
+                return;
+            }
+
             statusText.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles fa-spin mr-1.5"></i> KI liest Beleg aus...`;
 
             const prompt = `Analysiere diese Arztrechnung/Beihilferechnung und extrahiere:
@@ -935,10 +944,9 @@ Antworte AUSSCHLIESSLICH im gültigen JSON-Format ohne Markdown:
 {"aussteller":"...", "reDatum":"...", "termin":null, "betrag":0.00, "zahlungsziel":null}`;
 
             const candidateModels = [
-                'gemini-3.8-flash',
-                'gemini-3.5-flash-lite',
-                'gemini-3.5-flash',
-                'gemini-3-flash-preview'
+                'gemini-2.5-flash',
+                'gemini-2.5-flash-lite',
+                'gemini-2.0-flash'
             ];
 
             let parsed = null;
