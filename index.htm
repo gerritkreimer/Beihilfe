@@ -170,7 +170,7 @@
 
     <!-- Versions-Fußzeile -->
     <footer class="text-center py-3 text-[11px] text-gray-400">
-        Beihilfe-App • Version 2.2
+        Beihilfe-App • Version 2.3
     </footer>
 
     <!-- MODAL: Einstellungen -->
@@ -191,21 +191,6 @@
                         <option value="30">30% Beihilfe (70% PKV)</option>
                         <option value="20">20% Beihilfe (80% PKV)</option>
                     </select>
-                </div>
-
-                <!-- Lokaler Gemini API-Key (nicht im GitHub-Code) -->
-                <div class="p-3 bg-indigo-50/70 rounded-xl border border-indigo-100/70">
-                    <label class="block text-xs font-bold text-indigo-900 mb-1 flex items-center gap-1.5">
-                        <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i> Gemini API-Key (KI-Scanner)
-                    </label>
-                    <p class="text-[10px] text-indigo-700 mb-2">Wird nur lokal auf diesem Gerät gespeichert.</p>
-                    <div class="flex gap-1.5">
-                        <input type="password" id="localApiKeyInput" placeholder="Schlüssel einfügen..." class="w-full bg-white border border-indigo-200 rounded-lg px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-indigo-500">
-                        <button type="button" onclick="saveLocalApiKey()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 transition">
-                            Speichern
-                        </button>
-                    </div>
-                    <p id="apiKeyStatusMsg" class="text-[10px] font-semibold mt-1.5 text-gray-500"></p>
                 </div>
 
                 <!-- Push-Benachrichtigungen Schalter -->
@@ -477,6 +462,7 @@
         var userBeihilfeRate = 70;
         var currentActiveDetailDocId = null;
         var inMemoryScanPayload = null;
+        var cachedGeminiApiKey = "";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDOeM9ePDWeKiHSj4Mgi6c5bgUHTxMGNQM",
@@ -486,8 +472,6 @@
             messagingSenderId: "630498591674",
             appId: "1:630498591674:web:272b1dd0077bfe0fd11383"
         };
-
-        const LOCAL_STORAGE_KEY_NAME = "beihilfe_gemini_api_key";
 
         if (!firebase.apps.length) {
             firebase.initializeApp(firebaseConfig);
@@ -502,35 +486,19 @@
             }).catch(e => console.warn('SW Registrierung:', e));
         }
 
-        function getGeminiApiKey() {
-            return (localStorage.getItem(LOCAL_STORAGE_KEY_NAME) || "").trim();
-        }
-
-        function saveLocalApiKey() {
-            const input = document.getElementById('localApiKeyInput');
-            const val = (input.value || "").trim();
-            if (val) {
-                localStorage.setItem(LOCAL_STORAGE_KEY_NAME, val);
-            } else {
-                localStorage.removeItem(LOCAL_STORAGE_KEY_NAME);
+        // Lädt den zentralen API-Key einmalig für eingeloggte Nutzer aus Firestore
+        async function loadCentralApiKey() {
+            if (!currentUser) return "";
+            if (cachedGeminiApiKey) return cachedGeminiApiKey;
+            try {
+                const configDoc = await db.collection('appConfig').doc('gemini').get();
+                if (configDoc.exists && configDoc.data().apiKey) {
+                    cachedGeminiApiKey = String(configDoc.data().apiKey).trim();
+                }
+            } catch (err) {
+                console.error("Konnte API-Konfiguration nicht laden:", err);
             }
-            updateApiKeyStatusUI();
-        }
-
-        function updateApiKeyStatusUI() {
-            const input = document.getElementById('localApiKeyInput');
-            const msg = document.getElementById('apiKeyStatusMsg');
-            const savedKey = getGeminiApiKey();
-            if (input) input.value = savedKey;
-            if (!msg) return;
-
-            if (savedKey) {
-                msg.innerText = "Key lokal auf diesem Gerät gespeichert ✓";
-                msg.className = "text-[10px] font-semibold mt-1.5 text-emerald-700";
-            } else {
-                msg.innerText = "Noch kein Key hinterlegt (Scanner deaktiviert).";
-                msg.className = "text-[10px] font-semibold mt-1.5 text-amber-700";
-            }
+            return cachedGeminiApiKey;
         }
 
         function updatePushBtnState() {
@@ -629,7 +597,6 @@
             if (pwd) pwd.addEventListener('keydown', enterHandler);
             if (email) email.addEventListener('keydown', enterHandler);
             updatePushBtnState();
-            updateApiKeyStatusUI();
         });
 
         function toggleAuthMode() {
@@ -691,6 +658,7 @@
         }
 
         function handleLogout() {
+            cachedGeminiApiKey = "";
             auth.signOut();
             closeSettingsModal();
         }
@@ -715,12 +683,13 @@
                 document.getElementById('beihilfeRateSelect').value = userBeihilfeRate.toString();
                 updateLabels();
                 updatePushBtnState();
-                updateApiKeyStatusUI();
+                loadCentralApiKey();
                 listenToInvoices();
             } else {
                 document.getElementById('authSection').classList.remove('hidden');
                 document.getElementById('appSection').classList.add('hidden');
                 invoices = [];
+                cachedGeminiApiKey = "";
             }
         });
 
@@ -757,7 +726,6 @@
 
         function openSettingsModal() { 
             updatePushBtnState();
-            updateApiKeyStatusUI();
             document.getElementById('settingsModal').classList.remove('hidden'); 
         }
         function closeSettingsModal() { document.getElementById('settingsModal').classList.add('hidden'); }
@@ -971,13 +939,15 @@
             const statusBox = document.getElementById('scanStatusBox');
             const statusText = document.getElementById('scanStatusText');
             const retryBtn = document.getElementById('retryAiBtn');
-            const apiKey = getGeminiApiKey();
 
             statusBox.classList.remove('hidden');
             retryBtn.classList.add('hidden');
+            statusText.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i> Scanner wird vorbereitet...`;
+
+            const apiKey = await loadCentralApiKey();
 
             if (!apiKey) {
-                statusText.innerHTML = `<span class="text-amber-800 font-semibold">Bitte erst in den Einstellungen (⚙️) deinen Gemini API-Key hinterlegen.</span>`;
+                statusText.innerHTML = `<span class="text-amber-800 font-semibold">Scanner-Konfiguration fehlt noch (appConfig/gemini in Firebase prüfen).</span>`;
                 return;
             }
 
@@ -1044,7 +1014,7 @@ Antworte AUSSCHLIESSLICH im gültigen JSON-Format ohne Markdown:
                 statusText.innerHTML = `<i class="fa-solid fa-check text-emerald-600 mr-1.5"></i> Erfolgreich per KI ausgelesen!`;
                 retryBtn.classList.add('hidden');
             } else {
-                statusText.innerHTML = `<span class="text-amber-800 font-semibold">Analyse fehlgeschlagen (Key prüfen oder erneut versuchen).</span>`;
+                statusText.innerHTML = `<span class="text-amber-800 font-semibold">Analyse fehlgeschlagen. Foto ist gespeichert – bitte erneut versuchen!</span>`;
                 retryBtn.classList.remove('hidden');
             }
         }
@@ -1544,4 +1514,3 @@ Antworte AUSSCHLIESSLICH im gültigen JSON-Format ohne Markdown:
     </script>
 </body>
 </html>
-
