@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Beihilfe-App</title>
     
     <!-- App-Icons & PWA-Metadaten -->
@@ -15,11 +15,26 @@
     <meta name="theme-color" content="#2563eb">
 
     <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
         html, body {
             -webkit-text-size-adjust: 100%;
             text-size-adjust: 100%;
             overflow-x: hidden;
             width: 100%;
+            max-width: 100vw;
+            touch-action: manipulation;
+        }
+        /* Verhindert automatisches Hineinzoomen von iOS/Android beim Antippen von Eingabefeldern */
+        input, select, textarea {
+            font-size: 16px !important;
+            max-width: 100%;
+        }
+        @media (min-width: 640px) {
+            input, select, textarea {
+                font-size: 14px !important;
+            }
         }
         .stat-value {
             font-size: clamp(0.95rem, 3.8vw, 1.5rem);
@@ -42,7 +57,7 @@
 </head>
 <body class="bg-gray-100 text-gray-800 font-sans min-h-screen antialiased select-none flex flex-col justify-between">
 
-    <div>
+    <div class="w-full max-w-full overflow-x-hidden">
         <!-- 1. LOGIN / REGISTRIERUNG -->
         <div id="authSection" class="min-h-[90vh] flex items-center justify-center p-3 sm:p-4">
             <div class="bg-white p-5 sm:p-8 rounded-3xl shadow-sm border border-gray-100 max-w-sm w-full">
@@ -58,18 +73,18 @@
                 <div id="authContainer" class="space-y-3">
                     <div id="nameField" class="hidden">
                         <label class="block text-xs font-medium text-gray-700 mb-1">Vor- & Nachname</label>
-                        <input type="text" id="authName" class="w-full border border-gray-200 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Max Mustermann">
+                        <input type="text" id="authName" class="w-full border border-gray-200 rounded-xl p-2.5 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Max Mustermann">
                     </div>
 
                     <div>
                         <label class="block text-xs font-medium text-gray-700 mb-1">E-Mail-Adresse</label>
-                        <input type="email" id="authEmail" class="w-full border border-gray-200 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="name@beispiel.de" required>
+                        <input type="email" id="authEmail" class="w-full border border-gray-200 rounded-xl p-2.5 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="name@beispiel.de" required>
                     </div>
 
                     <div>
                         <label class="block text-xs font-medium text-gray-700 mb-1">Passwort</label>
                         <div class="relative flex items-center">
-                            <input type="password" id="authPassword" class="w-full border border-gray-200 rounded-xl p-2.5 pr-10 text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="••••••••" required>
+                            <input type="password" id="authPassword" class="w-full border border-gray-200 rounded-xl p-2.5 pr-10 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="••••••••" required>
                             <button type="button" id="passwordToggleBtn" onclick="togglePasswordVisibility(event)" class="absolute right-0 pr-3 flex items-center justify-center h-full text-gray-400 hover:text-gray-600 cursor-pointer" title="Passwort anzeigen/verbergen">
                                 <i id="passwordEyeIcon" class="fa-solid fa-eye text-sm pointer-events-none"></i>
                             </button>
@@ -174,52 +189,52 @@
 
     <!-- Versions-Fußzeile -->
     <footer class="text-center py-3 text-[11px] text-gray-400">
-        Beihilfe-App • Version 2.6
+        Beihilfe-App • Version 2.7
     </footer>
 
-    <!-- MODAL: Notizblock -->
-    <div id="notepadModal" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-0 sm:p-4 z-50">
-        <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-4 sm:p-5 shadow-2xl max-h-[90vh] flex flex-col">
-            <div class="flex justify-between items-center mb-3 shrink-0">
+    <!-- MODAL: Notizblock (passt sich automatisch jeder Bildschirmbreite an) -->
+    <div id="notepadModal" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 overflow-hidden">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-[100vw] sm:max-w-lg p-3.5 sm:p-5 shadow-2xl max-h-[88dvh] flex flex-col overflow-x-hidden">
+            <div class="flex justify-between items-center mb-2.5 shrink-0">
                 <h3 class="text-base font-bold text-gray-900 flex items-center gap-2">
-                    <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs"><i class="fa-solid fa-book-open"></i></span>
+                    <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-book-open"></i></span>
                     <span>Notizblock</span>
                 </h3>
-                <button onclick="closeNotepadModal()" class="text-gray-400 hover:text-gray-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button onclick="closeNotepadModal()" class="text-gray-400 hover:text-gray-600 p-1.5"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
-            <form id="noteForm" onsubmit="saveNoteEntry(event)" class="bg-amber-50/70 border border-amber-200/80 p-3 rounded-2xl mb-3 shrink-0 space-y-2">
+            <form id="noteForm" onsubmit="saveNoteEntry(event)" class="bg-amber-50/70 border border-amber-200/80 p-2.5 sm:p-3 rounded-2xl mb-2.5 shrink-0 space-y-2 w-full">
                 <input type="hidden" id="editNoteId">
                 <div class="flex items-center justify-between gap-2">
-                    <label class="text-[11px] font-bold text-amber-900">Datum</label>
-                    <input type="date" id="noteDateInput" class="border border-amber-200 bg-white rounded-xl px-2.5 py-1.5 text-xs font-semibold text-gray-800 outline-none focus:ring-2 focus:ring-amber-400" required>
+                    <label class="text-xs font-bold text-amber-900 shrink-0">Datum</label>
+                    <input type="date" id="noteDateInput" class="border border-amber-200 bg-white rounded-xl px-2.5 py-1.5 font-semibold text-gray-800 outline-none focus:ring-2 focus:ring-amber-400 min-w-0" required>
                 </div>
-                <textarea id="noteTextInput" rows="2" placeholder="Notiz eintragen (z. B. Telefonat LBV, Beihilfebescheid, Arzttermin...)" class="w-full border border-amber-200 bg-white rounded-xl p-2.5 text-xs sm:text-sm text-gray-800 outline-none focus:ring-2 focus:ring-amber-400 select-text" required></textarea>
+                <textarea id="noteTextInput" rows="2" placeholder="Notiz eintragen (z. B. Telefonat LBV, Beihilfebescheid, Arzttermin...)" class="w-full border border-amber-200 bg-white rounded-xl p-2.5 text-gray-800 outline-none focus:ring-2 focus:ring-amber-400 select-text" required></textarea>
                 <div class="flex justify-end gap-2">
                     <button type="button" id="cancelEditNoteBtn" onclick="resetNoteForm()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold text-gray-600 hover:bg-amber-100">Abbrechen</button>
-                    <button type="submit" id="saveNoteBtn" class="bg-amber-600 hover:bg-amber-700 active:scale-95 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-2xs flex items-center gap-1.5 transition">
+                    <button type="submit" id="saveNoteBtn" class="bg-amber-600 hover:bg-amber-700 active:scale-95 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-2xs flex items-center gap-1.5 transition">
                         <i class="fa-solid fa-plus text-[10px]"></i>
                         <span id="saveNoteBtnText">Eintrag speichern</span>
                     </button>
                 </div>
             </form>
 
-            <div id="notepadList" class="overflow-y-auto space-y-2 pr-0.5 flex-1 min-h-[120px]"></div>
+            <div id="notepadList" class="overflow-y-auto overflow-x-hidden space-y-2 pr-0.5 flex-1 min-h-[100px]"></div>
         </div>
     </div>
 
     <!-- MODAL: Einstellungen -->
-    <div id="settingsModal" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden flex items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl max-h-[90vh] overflow-y-auto">
+    <div id="settingsModal" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden flex items-center justify-center p-3 sm:p-4 z-50 overflow-hidden">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-4 sm:p-5 shadow-xl max-h-[88dvh] overflow-y-auto overflow-x-hidden">
             <div class="flex justify-between items-center mb-4">
                 <h3 class="text-sm font-bold text-gray-900"><i class="fa-solid fa-sliders text-blue-600 mr-1.5"></i> Einstellungen</h3>
-                <button onclick="closeSettingsModal()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+                <button onclick="closeSettingsModal()" class="text-gray-400 hover:text-gray-600 p-1"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
             <div class="space-y-4">
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 mb-1">Ihr Beihilfesatz</label>
-                    <select id="beihilfeRateSelect" onchange="changeBeihilfeRate(this.value)" class="w-full bg-gray-50 border border-gray-200 text-xs font-bold rounded-xl p-2.5 text-blue-700 outline-none">
+                    <select id="beihilfeRateSelect" onchange="changeBeihilfeRate(this.value)" class="w-full bg-gray-50 border border-gray-200 font-bold rounded-xl p-2.5 text-blue-700 outline-none">
                         <option value="70">70% Beihilfe (30% PKV)</option>
                         <option value="80">80% Beihilfe (20% PKV)</option>
                         <option value="50">50% Beihilfe (50% PKV)</option>
@@ -230,14 +245,14 @@
 
                 <!-- Push-Benachrichtigungen Schalter -->
                 <div class="p-3 bg-blue-50/70 rounded-xl border border-blue-100/70">
-                    <div class="flex items-center justify-between">
-                        <div>
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
                             <p class="text-xs font-bold text-blue-900 flex items-center gap-1.5">
                                 <i class="fa-regular fa-bell text-blue-600"></i> Push-Erinnerungen
                             </p>
                             <p class="text-[10px] text-blue-700">Erinnert an Zahlungsziele (2 Tage vorab)</p>
                         </div>
-                        <button type="button" id="pushToggleBtn" onclick="togglePushNotifications()" class="px-2.5 py-1 rounded-lg text-xs font-bold transition bg-gray-200 text-gray-700">
+                        <button type="button" id="pushToggleBtn" onclick="togglePushNotifications()" class="px-2.5 py-1 rounded-lg text-xs font-bold transition bg-gray-200 text-gray-700 shrink-0">
                             Aus
                         </button>
                     </div>
@@ -260,21 +275,21 @@
     </div>
 
     <!-- MODAL: Vorgangs-Details -->
-    <div id="detailViewModal" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-0 sm:p-4 z-50">
-        <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-4 sm:p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div id="detailViewModal" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 overflow-hidden">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-[100vw] sm:max-w-md p-4 sm:p-5 shadow-2xl max-h-[88dvh] overflow-y-auto overflow-x-hidden">
             <div class="flex justify-between items-start mb-3">
-                <div>
-                    <div class="flex items-center gap-2">
+                <div class="min-w-0 pr-2">
+                    <div class="flex items-center gap-2 flex-wrap">
                         <span id="detailNrBadge" class="text-[10px] font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-md">Nr. 1</span>
                         <span id="detailSubmittedBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-md"></span>
                     </div>
-                    <h3 id="detailAussteller" class="text-base font-bold text-gray-900 mt-1">Aussteller</h3>
+                    <h3 id="detailAussteller" class="text-base font-bold text-gray-900 mt-1 break-words">Aussteller</h3>
                     <p id="detailReDatum" class="text-xs text-gray-500">Rechnungsdatum</p>
                 </div>
-                <button onclick="closeDetailModal()" class="text-gray-400 hover:text-gray-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button onclick="closeDetailModal()" class="text-gray-400 hover:text-gray-600 p-1 shrink-0"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
-            <div class="mb-3 p-2.5 bg-gray-50 rounded-xl border border-gray-100 flex items-center justify-between">
+            <div class="mb-3 p-2.5 bg-gray-50 rounded-xl border border-gray-100 flex items-center justify-between gap-2">
                 <span class="text-xs font-medium text-gray-700">Status Einreichung:</span>
                 <button id="toggleSubmittedBtn" onclick="toggleSubmittedDirect()" class="text-xs font-semibold px-2.5 py-1 rounded-lg transition"></button>
             </div>
@@ -310,13 +325,13 @@
                 <p class="text-[10px] font-bold uppercase tracking-wider text-amber-800 flex items-center gap-1">
                     <i class="fa-regular fa-note-sticky text-amber-600"></i> Notizen
                 </p>
-                <p id="detailNotesText" class="text-xs text-gray-800 whitespace-pre-line mt-1"></p>
+                <p id="detailNotesText" class="text-xs text-gray-800 whitespace-pre-line break-words mt-1"></p>
             </div>
 
             <!-- Erstattungs-Karten LBV & PKV inkl. Direkt-Ausschluss -->
             <div class="space-y-2 mb-4">
                 <div id="detailLbvBox" class="p-2.5 bg-blue-50/60 rounded-xl border border-blue-100">
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-center justify-between gap-2">
                         <div>
                             <span id="detailLbvTitle" class="text-xs font-bold text-blue-900">LBV (70%)</span>
                             <span id="detailLbvAmount" class="block text-xs font-semibold text-blue-700">0,00 €</span>
@@ -330,7 +345,7 @@
                 </div>
 
                 <div id="detailPkvBox" class="p-2.5 bg-indigo-50/60 rounded-xl border border-indigo-100">
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-center justify-between gap-2">
                         <div>
                             <span id="detailPkvTitle" class="text-xs font-bold text-indigo-900">PKV (30%)</span>
                             <span id="detailPkvAmount" class="block text-xs font-semibold text-indigo-700">0,00 €</span>
@@ -356,11 +371,11 @@
     </div>
 
     <!-- MODAL: Rechnung anlegen / bearbeiten -->
-    <div id="invoiceModal" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-0 sm:p-4 z-50">
-        <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+    <div id="invoiceModal" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 overflow-hidden">
+        <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-[100vw] sm:max-w-lg p-3.5 sm:p-6 shadow-xl max-h-[88dvh] overflow-y-auto overflow-x-hidden">
             <div class="flex justify-between items-center mb-3">
                 <h3 id="invoiceModalTitle" class="text-base sm:text-lg font-bold text-gray-900">Rechnung erfassen</h3>
-                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
             <!-- KI-SCANNER -->
@@ -390,7 +405,7 @@
                 </div>
 
                 <div id="scanStatusBox" class="hidden mt-2 pt-2 border-t border-blue-200/60">
-                    <div class="text-xs font-medium text-indigo-900 leading-snug">
+                    <div class="text-xs font-medium text-indigo-900 leading-snug break-words">
                         <span id="scanStatusText"><i class="fa-solid fa-circle-notch fa-spin mr-1"></i> KI analysiert Rechnung...</span>
                     </div>
                 </div>
@@ -401,33 +416,33 @@
                 <input type="hidden" id="oldInvoiceNumber">
                 
                 <div class="grid grid-cols-3 gap-2 sm:gap-3">
-                    <div>
+                    <div class="min-w-0">
                         <label class="block text-[11px] sm:text-xs font-medium text-gray-600 mb-1">Nr.</label>
-                        <input type="number" id="invoiceNumber" class="w-full border border-gray-200 rounded-xl p-2 sm:p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none font-bold text-blue-600" required>
+                        <input type="number" id="invoiceNumber" class="w-full border border-gray-200 rounded-xl p-2 sm:p-2.5 focus:ring-2 focus:ring-blue-500 outline-none font-bold text-blue-600" required>
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <label class="block text-[11px] sm:text-xs font-medium text-gray-600 mb-1">Termin</label>
-                        <input type="date" id="termin" class="w-full border border-gray-200 rounded-xl p-2 sm:p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        <input type="date" id="termin" class="w-full border border-gray-200 rounded-xl p-2 sm:p-2.5 focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <label class="block text-[11px] sm:text-xs font-medium text-gray-600 mb-1">Re.-Datum</label>
-                        <input type="date" id="reDatum" class="w-full border border-gray-200 rounded-xl p-2 sm:p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none" required>
+                        <input type="date" id="reDatum" class="w-full border border-gray-200 rounded-xl p-2 sm:p-2.5 focus:ring-2 focus:ring-blue-500 outline-none" required>
                     </div>
                 </div>
 
                 <div>
                     <label class="block text-[11px] sm:text-xs font-medium text-gray-600 mb-1">Rechnungsaussteller</label>
-                    <input type="text" id="aussteller" placeholder="z. B. Dr. Müller" class="w-full border border-gray-200 rounded-xl p-2 sm:p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" required>
+                    <input type="text" id="aussteller" placeholder="z. B. Dr. Müller" class="w-full border border-gray-200 rounded-xl p-2 sm:p-2.5 focus:ring-2 focus:ring-blue-500 outline-none" required>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2 sm:gap-3">
-                    <div>
+                    <div class="min-w-0">
                         <label class="block text-[11px] sm:text-xs font-medium text-gray-600 mb-1">Betrag (€)</label>
-                        <input type="number" step="0.01" id="betrag" placeholder="0.00" class="w-full border border-gray-200 rounded-xl p-2 sm:p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none font-semibold" required>
+                        <input type="number" step="0.01" id="betrag" placeholder="0.00" class="w-full border border-gray-200 rounded-xl p-2 sm:p-2.5 focus:ring-2 focus:ring-blue-500 outline-none font-semibold" required>
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <label class="block text-[11px] sm:text-xs font-medium text-gray-600 mb-1">Zahlungsziel</label>
-                        <input type="date" id="zahlungsziel" onchange="updateFormCalendarBtn()" class="w-full border border-gray-200 rounded-xl p-2 sm:p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none font-medium">
+                        <input type="date" id="zahlungsziel" onchange="updateFormCalendarBtn()" class="w-full border border-gray-200 rounded-xl p-2 sm:p-2.5 focus:ring-2 focus:ring-blue-500 outline-none font-medium">
                     </div>
                 </div>
 
@@ -435,11 +450,11 @@
                 <div class="p-2.5 bg-gray-50 rounded-xl border border-gray-200/80 space-y-2">
                     <p class="text-[11px] font-bold text-gray-700">Erstattungs-Ausschlüsse (fließt nicht in Berechnung ein):</p>
                     <label class="flex items-center gap-2 cursor-pointer text-xs text-gray-700">
-                        <input type="checkbox" id="lbvExcluded" class="rounded text-blue-600 focus:ring-blue-500">
+                        <input type="checkbox" id="lbvExcluded" class="rounded text-blue-600 focus:ring-blue-500 shrink-0">
                         <span>Beihilfe (LBV) zahlt nicht (z. B. homöopathische Mittel)</span>
                     </label>
                     <label class="flex items-center gap-2 cursor-pointer text-xs text-gray-700">
-                        <input type="checkbox" id="pkvExcluded" class="rounded text-indigo-600 focus:ring-indigo-500">
+                        <input type="checkbox" id="pkvExcluded" class="rounded text-indigo-600 focus:ring-indigo-500 shrink-0">
                         <span>PKV zahlt nicht</span>
                     </label>
                 </div>
@@ -457,8 +472,8 @@
                         <button type="button" onclick="setTodayPaid()" class="text-[10px] sm:text-xs text-blue-600 font-semibold hover:underline">Heute</button>
                     </div>
                     <div class="flex gap-2">
-                        <input type="date" id="bezahltAm" class="w-full border border-gray-200 rounded-xl p-2 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none">
-                        <button type="button" onclick="document.getElementById('bezahltAm').value=''" title="Feld leeren" class="px-2.5 sm:px-3 border border-gray-200 rounded-xl text-gray-400 hover:bg-gray-50"><i class="fa-solid fa-eraser text-xs"></i></button>
+                        <input type="date" id="bezahltAm" class="w-full border border-gray-200 rounded-xl p-2 focus:ring-2 focus:ring-blue-500 outline-none min-w-0">
+                        <button type="button" onclick="document.getElementById('bezahltAm').value=''" title="Feld leeren" class="px-2.5 sm:px-3 border border-gray-200 rounded-xl text-gray-400 hover:bg-gray-50 shrink-0"><i class="fa-solid fa-eraser text-xs"></i></button>
                     </div>
                 </div>
 
@@ -466,7 +481,7 @@
                     <label class="block text-[11px] sm:text-xs font-bold text-gray-700 mb-1">
                         Bereits bei Beihilfe/PKV eingereicht? <span class="text-red-500">*</span>
                     </label>
-                    <select id="submitted" class="w-full border border-gray-200 rounded-xl p-2 sm:p-2.5 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-500 bg-white" required>
+                    <select id="submitted" class="w-full border border-gray-200 rounded-xl p-2 sm:p-2.5 font-semibold outline-none focus:ring-2 focus:ring-blue-500 bg-white" required>
                         <option value="nein" selected>Nein (Noch offen zum Einreichen)</option>
                         <option value="ja">Ja (Bereits eingereicht)</option>
                     </select>
@@ -474,7 +489,7 @@
 
                 <div>
                     <label class="block text-[11px] sm:text-xs font-medium text-gray-600 mb-1">Notizen (optional)</label>
-                    <textarea id="notes" rows="2" placeholder="z. B. Diagnose, Rezept, Beihilfebescheid-Nr. etc." class="w-full border border-gray-200 rounded-xl p-2 sm:p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                    <textarea id="notes" rows="2" placeholder="z. B. Diagnose, Rezept, Beihilfebescheid-Nr. etc." class="w-full border border-gray-200 rounded-xl p-2 sm:p-2.5 focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
                 </div>
 
                 <p class="text-[10px] text-gray-400 italic">Tipp: Wenn Sie eine bereits vergebene Nummer eintragen, rücken alle nachfolgenden Rechnungen automatisch um 1 auf.</p>
@@ -488,7 +503,7 @@
     </div>
 
     <!-- MODAL: Geldeingangs-Datum -->
-    <div id="payoutModal" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden flex items-center justify-center p-4 z-50">
+    <div id="payoutModal" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden flex items-center justify-center p-4 z-50 overflow-hidden">
         <div class="bg-white rounded-2xl max-w-xs w-full p-4 shadow-xl">
             <div class="flex justify-between items-center mb-3">
                 <h3 id="payoutModalTitle" class="text-xs font-bold text-gray-900">Geldeingang erfassen</h3>
@@ -502,7 +517,7 @@
                         <label class="block text-[10px] font-medium text-gray-600">Eingangsdatum</label>
                         <button type="button" onclick="setTodayPayout()" class="text-[10px] text-blue-600 font-semibold hover:underline">Heute</button>
                     </div>
-                    <input type="date" id="payoutDateInput" class="w-full border border-gray-200 rounded-xl p-2 text-xs focus:ring-2 focus:ring-blue-500 outline-none" required>
+                    <input type="date" id="payoutDateInput" class="w-full border border-gray-200 rounded-xl p-2 focus:ring-2 focus:ring-blue-500 outline-none" required>
                 </div>
                 <div class="flex justify-between items-center pt-2">
                     <button type="button" onclick="clearPayout()" class="text-[10px] text-red-600 hover:underline">Zurücksetzen</button>
@@ -572,15 +587,15 @@
             const btn = document.getElementById('pushToggleBtn');
             if (!('Notification' in window)) {
                 btn.innerText = 'Nicht unterstützt';
-                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-gray-200 text-gray-400 cursor-not-allowed';
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-gray-200 text-gray-400 cursor-not-allowed shrink-0';
                 return;
             }
             if (Notification.permission === 'granted') {
                 btn.innerText = 'Aktiviert ✓';
-                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-xs';
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-xs shrink-0';
             } else {
                 btn.innerText = 'Einschalten';
-                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-xs hover:bg-blue-700';
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-xs hover:bg-blue-700 shrink-0';
             }
         }
 
@@ -857,21 +872,30 @@
             const textVal = (document.getElementById('noteTextInput').value || '').trim();
             if (!dateVal || !textVal) return;
 
-            const notesRef = db.collection('users').doc(currentUser.uid).collection('notes');
-            if (editId) {
-                await notesRef.doc(editId).update({
-                    date: dateVal,
-                    text: textVal,
-                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
-            } else {
-                await notesRef.add({
-                    date: dateVal,
-                    text: textVal,
-                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
+            const btn = document.getElementById('saveNoteBtn');
+            btn.disabled = true;
+
+            try {
+                const notesRef = db.collection('users').doc(currentUser.uid).collection('notes');
+                if (editId) {
+                    await notesRef.doc(editId).update({
+                        date: dateVal,
+                        text: textVal,
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                } else {
+                    await notesRef.add({
+                        date: dateVal,
+                        text: textVal,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                }
+                resetNoteForm();
+            } catch (err) {
+                alert('Notiz konnte nicht gespeichert werden: ' + (err.message || err));
+            } finally {
+                btn.disabled = false;
             }
-            resetNoteForm();
         }
 
         async function deleteNoteEntry(noteId) {
@@ -906,7 +930,7 @@
 
             userNotes.forEach(note => {
                 const card = document.createElement('div');
-                card.className = 'p-3 bg-gray-50 rounded-xl border border-gray-200/80 flex items-start justify-between gap-2';
+                card.className = 'p-3 bg-gray-50 rounded-xl border border-gray-200/80 flex items-start justify-between gap-2 w-full';
                 card.innerHTML = `
                     <div class="min-w-0 flex-1">
                         <span class="inline-block text-[10px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-md mb-1">
@@ -1079,7 +1103,6 @@
             generateCalendarReminder(aussteller, betrag, due);
         }
 
-        // Speicherschonende Bild-Skalierung (verhindert RAM-Crash auf Android)
         async function compressImage(file, maxWidth = 1280, quality = 0.8) {
             if (typeof createImageBitmap === 'function') {
                 try {
