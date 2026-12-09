@@ -174,7 +174,7 @@
 
     <!-- Versions-Fußzeile -->
     <footer class="text-center py-3 text-[11px] text-gray-400">
-        Beihilfe-App • Version 2.4
+        Beihilfe-App • Version 2.5
     </footer>
 
     <!-- MODAL: Notizblock -->
@@ -188,7 +188,6 @@
                 <button onclick="closeNotepadModal()" class="text-gray-400 hover:text-gray-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
-            <!-- Formular für neue / bearbeitete Notiz -->
             <form id="noteForm" onsubmit="saveNoteEntry(event)" class="bg-amber-50/70 border border-amber-200/80 p-3 rounded-2xl mb-3 shrink-0 space-y-2">
                 <input type="hidden" id="editNoteId">
                 <div class="flex items-center justify-between gap-2">
@@ -205,7 +204,6 @@
                 </div>
             </form>
 
-            <!-- Liste der Notizen -->
             <div id="notepadList" class="overflow-y-auto space-y-2 pr-0.5 flex-1 min-h-[120px]"></div>
         </div>
     </div>
@@ -365,29 +363,29 @@
                 <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
-            <!-- DIREKTER KI-SCANNER MIT ZWISCHENSPEICHER -->
+            <!-- KI-SCANNER (Galerie-Auswahl schützt vor Android-RAM-Neustart) -->
             <div class="mb-3 p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-100">
-                <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <img id="cachedImagePreview" class="hidden w-10 h-10 rounded-lg object-cover border border-indigo-200 shadow-2xs shrink-0" alt="Vorschau">
                         <div class="min-w-0">
                             <span class="text-xs font-bold text-blue-900 flex items-center gap-1.5 truncate">
                                 <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i> KI-Rechnungsscanner
                             </span>
-                            <p class="text-[10px] text-gray-500 truncate">Foto wählen – wird direkt per KI ausgelesen</p>
+                            <p class="text-[10px] text-gray-600 leading-tight mt-0.5">Tipp: Foto erst mit Kamera-App machen & über Galerie wählen</p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
+                    <div class="flex items-center gap-1.5 shrink-0 justify-end">
                         <button type="button" id="retryAiBtn" onclick="retryCachedScan()" class="hidden bg-amber-500 hover:bg-amber-600 active:scale-95 text-white text-xs font-bold px-2.5 py-2 rounded-xl shadow-xs transition flex items-center gap-1" title="Gespeichertes Foto erneut analysieren">
                             <i class="fa-solid fa-rotate-right"></i>
                             <span>Wiederholen</span>
                         </button>
                         
-                        <label for="billScanInput" class="cursor-pointer inline-flex items-center gap-1.5 bg-indigo-600 active:scale-95 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-xs transition">
-                            <i class="fa-solid fa-camera"></i>
-                            <span>Foto scannen</span>
+                        <label for="billGalleryInput" class="cursor-pointer inline-flex items-center gap-1.5 bg-indigo-600 active:scale-95 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-xs transition">
+                            <i class="fa-regular fa-images"></i>
+                            <span>Foto wählen</span>
                         </label>
-                        <input type="file" id="billScanInput" accept="image/*" class="hidden" onchange="handleDirectAiScan(event)">
+                        <input type="file" id="billGalleryInput" accept="image/jpeg,image/png,image/webp,image/*" class="hidden" onchange="handleDirectAiScan(event)">
                     </div>
                 </div>
 
@@ -433,7 +431,7 @@
                     </div>
                 </div>
 
-                <!-- Erstattungs-Ausschlüsse (Homöopathie / IGeL etc.) -->
+                <!-- Erstattungs-Ausschlüsse -->
                 <div class="p-2.5 bg-gray-50 rounded-xl border border-gray-200/80 space-y-2">
                     <p class="text-[11px] font-bold text-gray-700">Erstattungs-Ausschlüsse (fließt nicht in Berechnung ein):</p>
                     <label class="flex items-center gap-2 cursor-pointer text-xs text-gray-700">
@@ -543,14 +541,12 @@
         const auth = firebase.auth();
         const db = firebase.firestore();
 
-        // Service Worker registrieren
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('sw.js').then(() => {
                 console.log('Service Worker aktiv.');
             }).catch(e => console.warn('SW Registrierung:', e));
         }
 
-        // Lädt den zentralen API-Key mit sauberer Fehlerdiagnose aus Firestore
         async function loadCentralApiKey(forceRefresh = false) {
             if (!currentUser) return { key: "", error: "Nicht eingeloggt." };
             if (cachedGeminiApiKey && !forceRefresh) return { key: cachedGeminiApiKey, error: null };
@@ -1083,8 +1079,38 @@
             generateCalendarReminder(aussteller, betrag, due);
         }
 
-        function compressImage(file, maxWidth = 1400, quality = 0.82) {
+        // Speicherschonende Bild-Skalierung (verhindert RAM-Crash auf Android)
+        async function compressImage(file, maxWidth = 1280, quality = 0.8) {
+            if (typeof createImageBitmap === 'function') {
+                try {
+                    const probeBitmap = await createImageBitmap(file);
+                    let w = probeBitmap.width;
+                    let h = probeBitmap.height;
+                    probeBitmap.close();
+
+                    if (w > maxWidth) {
+                        h = Math.round((h * maxWidth) / w);
+                        w = maxWidth;
+                    }
+                    const scaledBitmap = await createImageBitmap(file, {
+                        resizeWidth: w,
+                        resizeHeight: h,
+                        resizeQuality: 'medium'
+                    });
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(scaledBitmap, 0, 0);
+                    scaledBitmap.close();
+                    return canvas.toDataURL('image/jpeg', quality);
+                } catch (bitmapErr) {
+                    console.warn('createImageBitmap Fallback:', bitmapErr);
+                }
+            }
+
             return new Promise((resolve, reject) => {
+                const objectUrl = URL.createObjectURL(file);
                 const img = new Image();
                 img.onload = () => {
                     let w = img.width;
@@ -1098,11 +1124,15 @@
                     canvas.height = h;
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, w, h);
+                    URL.revokeObjectURL(objectUrl);
                     const dataUrl = canvas.toDataURL('image/jpeg', quality);
                     resolve(dataUrl);
                 };
-                img.onerror = reject;
-                img.src = URL.createObjectURL(file);
+                img.onerror = (err) => {
+                    URL.revokeObjectURL(objectUrl);
+                    reject(err);
+                };
+                img.src = objectUrl;
             });
         }
 
@@ -1114,7 +1144,7 @@
             const statusText = document.getElementById('scanStatusText');
 
             statusBox.classList.remove('hidden');
-            statusText.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i> Foto wird vorbereitet...`;
+            statusText.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i> Foto wird verkleinert...`;
 
             try {
                 const compressedDataUrl = await compressImage(file);
@@ -1141,7 +1171,7 @@
 
         async function retryCachedScan() {
             if (!inMemoryScanPayload) {
-                alert('Kein Foto im Speicher. Bitte ein neues Foto aufnehmen.');
+                alert('Kein Foto im Speicher. Bitte ein Foto aus der Galerie wählen.');
                 return;
             }
             await executeAiScan();
@@ -1548,7 +1578,8 @@
 
         function resetScannerState() {
             inMemoryScanPayload = null;
-            document.getElementById('billScanInput').value = '';
+            const galInput = document.getElementById('billGalleryInput');
+            if (galInput) galInput.value = '';
             document.getElementById('scanStatusBox').classList.add('hidden');
             document.getElementById('retryAiBtn').classList.add('hidden');
             const preview = document.getElementById('cachedImagePreview');
